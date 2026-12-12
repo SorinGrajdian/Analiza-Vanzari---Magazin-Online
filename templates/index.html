@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analiza Vanzari Online</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">&#128202;</span>
+        <div>
+          <h1>Dashboard Vanzari</h1>
+          <p>Magazin Online &#8212; Analiza Comenzi</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+
+    <section class="kpi-grid">
+
+      <div class="kpi-card">
+        <div class="kpi-icon">&#128722;</div>
+        <div class="kpi-value">{{ total_comenzi }}</div>
+        <div class="kpi-label">Total Comenzi</div>
+      </div>
+
+      <div class="kpi-card accent-green">
+        <div class="kpi-icon">&#128176;</div>
+        <div class="kpi-value">${{ venit_total }}</div>
+        <div class="kpi-label">Venit Total</div>
+      </div>
+
+      <div class="kpi-card accent-blue">
+        <div class="kpi-icon">&#127942;</div>
+        <div class="kpi-value">{{ produs_top }}</div>
+        <div class="kpi-label">Produs Top (cantitate)</div>
+      </div>
+
+      <div class="kpi-card accent-purple">
+        <div class="kpi-icon">&#128230;</div>
+        <div class="kpi-value">{{ categorie_top }}</div>
+        <div class="kpi-label">Categorie Top (vanzari)</div>
+      </div>
+
+      <div class="kpi-card accent-orange">
+        <div class="kpi-icon">&#127750;</div>
+        <div class="kpi-value">{{ oras_top }}</div>
+        <div class="kpi-label">Orasul cu Cele Mai Multe Comenzi</div>
+      </div>
+
+    </section>
+
+
+    {% if lista_sumar %}
+    <section class="card">
+      <h2>&#128200; Vanzari pe Categorii de Produse</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              {% for coloana in coloane_sumar %}
+                <th>{{ coloana.replace('_', ' ') }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for rand in lista_sumar %}
+              <tr>
+                {% for coloana in coloane_sumar %}
+                  <td>{{ rand[coloana] }}</td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+
+
+   
+    <section class="card">
+      <h2>&#128269; Filtrare Comenzi dupa Oras</h2>
+
+      <form method="POST" class="filter-form">
+        <label for="city">Selecteaza orasul:</label>
+
+        <select name="city" id="city">
+          <option value="">--- Toate orasele ---</option>
+          {% for oras in lista_orase %}
+            <option value="{{ oras }}" {% if oras == oras_selectat %}selected{% endif %}>
+              {{ oras }}
+            </option>
+          {% endfor %}
+        </select>
+
+        <button type="submit">Aplica filtru</button>
+
+        {% if oras_selectat %}
+          <a href="/" class="btn-reset">&#10005; Reseteaza</a>
+        {% endif %}
+      </form>
+
+      {% if oras_selectat %}
+        <p class="filter-info">
+          Afisand <strong>{{ total_filtrat }}</strong> comenzi din
+          <strong>{{ oras_selectat }}</strong>.
+        </p>
+      {% endif %}
+    </section>
+
+
+    <section class="card">
+      <h2>
+        &#128203; Tabel Comenzi
+        {% if oras_selectat %} &mdash; {{ oras_selectat }}{% endif %}
+      </h2>
+
+      {% if total_filtrat > 500 %}
+        <p class="note">Se afiseaza primele 500 din {{ total_filtrat }} inregistrari.</p>
+      {% endif %}
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              {% for coloana in coloane_afisate %}
+                <th>{{ coloana.replace('_', ' ') }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for rand in lista_comenzi %}
+              <tr>
+                {% for coloana in coloane_afisate %}
+                  <td>
+                    {% if coloana == 'TOTAL_COMANDA' %}
+                      <span class="total">{{ rand[coloana] }}</span>
+                    {% elif coloana == 'STATUS' %}
+                      <span class="badge badge-{{ rand[coloana]|lower }}">{{ rand[coloana] }}</span>
+                    {% else %}
+                      {{ rand[coloana] }}
+                    {% endif %}
+                  </td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Analiza Vanzari &copy; 2026 </p>
+  </footer>
+
+</body>
+</html>
